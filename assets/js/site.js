@@ -2,7 +2,7 @@
    BibTeX panels on the homepage. Lifted out of index.html when the site gained
    a second page, so the blog and the homepage cannot drift apart. */
 
-/* Smooth scroll for in-page links in the right rail.
+/* Smooth scroll for in-page links in the sidebar's page navigation.
    Rail links are absolute ("/#about") so they resolve from /blog/* too. Only
    intercept the click when the target is actually on this page; from a blog page
    there is no such section and the browser should just navigate home. */
@@ -73,19 +73,16 @@ document.querySelectorAll('[data-bib-copy]').forEach(function (btn) {
 });
 
 /* Rail collapse.
-   Above 1248px the rail is a sticky column beside the card and is always open.
-   Below that it folds into a panel above the content, where an expanded list of
-   eleven sections would push the page down, so it starts shut. Kept in sync on
-   resize because crossing the breakpoint otherwise leaves the wrong state. */
+   Above 820px the rail sits in the sticky sidebar and is always open. Below that
+   the sidebar stacks above the card, where an open list would push the page down,
+   so it starts shut. Kept in sync on resize so crossing the breakpoint is right. */
 (function () {
-    var mq = window.matchMedia('(max-width: 1248px)');
+    var mq = window.matchMedia('(max-width: 820px)');
     function sync(e) {
         var details = document.getElementById('rail-details');
         if (details) details.open = !e.matches;
     }
     sync(mq);
-    // The post rail builds itself in an inline script that has already run by the
-    // time this file loads, so the element is present either way.
     if (mq.addEventListener) mq.addEventListener('change', sync);
     else if (mq.addListener) mq.addListener(sync);
 })();
@@ -105,8 +102,10 @@ document.querySelectorAll('[data-bib-copy]').forEach(function (btn) {
    The one special case is maximum scroll. A final section shorter than the
    viewport can never reach the probe line, so without it the last entry would
    never light. It is guarded on that target actually being on screen, so it
-   cannot fire early on a page with a tall footer. */
-(function () {
+   cannot fire early on a page with a tall footer.
+
+   Runs on DOMContentLoaded, after the post rail's own listener has built its list. */
+document.addEventListener('DOMContentLoaded', function () {
     var rail = document.querySelector('.rail');
     if (!rail) return;
 
@@ -151,7 +150,7 @@ document.querySelectorAll('[data-bib-copy]').forEach(function (btn) {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
-})();
+});
 
 /* Listing rows: this site's own claps and comment count, plus Medium's tally
    where a post was cross-posted, in one request for the whole page. /thread per
